@@ -2,7 +2,18 @@ name: Build Windows with Linux bridge runtime
 
 on:
   workflow_call:
+    inputs:
+      windows_runner:
+        description: "github (GitHub-hosted windows-latest) or self-hosted (gh-runnerwin-01)"
+        type: string
+        default: github
   workflow_dispatch:
+    inputs:
+      windows_runner:
+        description: Runner for the Windows build
+        type: choice
+        options: [github, self-hosted]
+        default: github
 
 jobs:
   prepare_linux_bridge_runtime:
@@ -55,7 +66,7 @@ jobs:
 
   build_windows:
     name: Build Windows
-    runs-on: [self-hosted, windows]
+    runs-on: ${{ inputs.windows_runner == 'self-hosted' && fromJSON('["self-hosted","windows"]') || 'windows-latest' }}
     needs: prepare_linux_bridge_runtime
     env:
       ORCA_UPDATER_SIG_KEY: ${{ secrets.ORCA_UPDATER_SIG_KEY }}
@@ -197,7 +208,11 @@ jobs:
             -LinuxHostBinary "$env:GITHUB_WORKSPACE\tools\pjarczak_bambu_linux_host\runtime\linux-x86_64\pjarczak_bambu_linux_host" `
             -RuntimeDir "$env:GITHUB_WORKSPACE\tools\pjarczak_bambu_linux_host\runtime\linux-x86_64"
 
+      # GitHub-hosted runners have no nested virtualization, so WSL2 cannot
+      # import the distro there. The installer and portable zip don't depend
+      # on these checks; they only run on the self-hosted runner.
       - name: Ensure WSL is available for runtime validation
+        if: runner.environment == 'self-hosted'
         shell: pwsh
         run: |
           $wsl = Join-Path $env:WINDIR 'System32\wsl.exe'
@@ -229,11 +244,13 @@ jobs:
           Get-ChildItem -Force "$env:GITHUB_WORKSPACE\build\OrcaSlicer" | Format-Table Name, Length -AutoSize
 
       - name: Install bundled WSL2 Orca runtime into live plugins dir
+        if: runner.environment == 'self-hosted'
         shell: pwsh
         run: |
           & "$env:GITHUB_WORKSPACE\build\OrcaSlicer\install_runtime.ps1" -ReplaceExisting
 
       - name: Show live Orca plugin dir after installer
+        if: runner.environment == 'self-hosted'
         shell: pwsh
         run: |
           Get-ChildItem -Force "$env:APPDATA\OrcaSlicer\plugins" | Format-Table Name, Length -AutoSize
@@ -243,6 +260,7 @@ jobs:
           }
 
       - name: Validate live Orca plugin dir bootstrap package
+        if: runner.environment == 'self-hosted'
         shell: pwsh
         run: |
           & "$env:APPDATA\OrcaSlicer\plugins\verify_runtime.ps1" -PackageDir "$env:APPDATA\OrcaSlicer\plugins" -PluginCacheDir "$env:APPDATA\OrcaSlicer\ota\plugins" -AllowMissingLinuxPlugin
