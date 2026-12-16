@@ -2,6 +2,12 @@ name: My Build All
 
 on:
   workflow_dispatch:
+    inputs:
+      windows_runner:
+        description: Runner for the Windows build
+        type: choice
+        options: [github, self-hosted]
+        default: github
   push:
     tags:
       - 'v*'
@@ -99,6 +105,9 @@ jobs:
     needs: find_tested_build
     if: ${{ needs.find_tested_build.outputs.run_id == '' }}
     uses: ./.github/workflows/build_windows_bridge.yml
+    with:
+      # Tag pushes have no inputs and build on GitHub's runner.
+      windows_runner: ${{ inputs.windows_runner || 'github' }}
     secrets: inherit
 
   build_linux_portable:
