@@ -3,6 +3,11 @@ name: Build RPM (Fedora)
 on:
   workflow_call:
   workflow_dispatch:
+    inputs:
+      fedora_versions:
+        # For a run on its own, e.g. to add an RPM for a new Fedora release to a published release.
+        description: Fedora releases to build RPMs for, as a JSON list such as [45] (empty = all that releases build)
+        type: string
 
 concurrency:
   group: build-rpm-fedora-${{ github.ref }}
@@ -51,7 +56,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fedora_version: [42, 43, 44]
+        # The Fedora releases that releases build (My Build All passes no input).
+        fedora_version: ${{ fromJSON(inputs.fedora_versions || '[43, 44, 45]') }}
     container:
       image: fedora:${{ matrix.fedora_version }}
     timeout-minutes: 360

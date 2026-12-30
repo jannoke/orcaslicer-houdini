@@ -11,7 +11,7 @@ RPM made from the committed `HEAD`; the release publishes that SRPM next to the 
 
 ```sh
 packaging/fedora/build_rpms.sh            # out/fedora/srpm/orcaslicer-bmcu-<version>-1.src.rpm
-packaging/fedora/build_rpms.sh 42 43 44   # also out/fedora/fedora<release>/*.rpm
+packaging/fedora/build_rpms.sh 43 44 45   # also out/fedora/fedora<release>/*.rpm
 ```
 
 - It uses docker, or podman when docker is not installed (`CONTAINER_CLI=podman` to choose).
