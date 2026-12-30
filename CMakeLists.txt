@@ -1406,6 +1406,14 @@ if (WIN32 AND DEFINED ENV{ORCA_SIGN_KMS_KEY})
     set(CPACK_NSIS_EXTRA_PREINSTALL_COMMANDS "!include \\\"${_orca_sign_nsh_path}\\\"")
 endif ()
 
+# PJB: "Run OrcaSlicer" checkbox on the installer's finish page (see the .nsh for why it starts
+# Orca through Explorer). Same native-path escaping as the signing include above.
+if (WIN32)
+    file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}/packaging/windows/finish_page_run.nsh" _orca_run_nsh_path)
+    string(REPLACE "\\" "\\\\" _orca_run_nsh_path "${_orca_run_nsh_path}")
+    set(CPACK_NSIS_DEFINES "!include \\\"${_orca_run_nsh_path}\\\"")
+endif ()
+
 set(CPACK_WIX_UPGRADE_GUID "058245e8-20e0-4a95-9ab7-1acfe17ad511")
 set(CPACK_GENERATOR NSIS)
 include(CPack)
